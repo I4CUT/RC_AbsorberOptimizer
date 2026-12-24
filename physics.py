@@ -119,7 +119,7 @@ def tmm_reflection(freqs: np.ndarray,
     Параметры
     ---------
     freqs      : (F,) — сетка частот [Гц]
-    sequence   : tuple int  — индексы материалов (1-based)
+    sequence   : tuple int  — индексы материалов (1-based), воздух → металл
     hs         : tuple float — квантованные толщины [м]
     mat_arrays : dict из build_mat_arrays()
 
@@ -133,7 +133,9 @@ def tmm_reflection(freqs: np.ndarray,
     c_ = np.zeros(F, dtype=complex)
     d = np.ones(F,  dtype=complex)
 
-    for l in range(len(sequence)):
+    # Матрицы накапливаются умножением слева, поэтому идём от металла к воздуху:
+    # M = M(sequence[0]) · … · M(sequence[-1]), sequence[0] — слой у воздуха.
+    for l in reversed(range(len(sequence))):
         mi  = sequence[l] - 1
         key = (mat_arrays['_cache_id'], mi, hs[l])
         if key in _trig_cache:
@@ -594,12 +596,13 @@ def sensitivity_analysis(sequence: tuple, hs: tuple,
 
 def compute_bandwidth(RC: np.ndarray, freqs: np.ndarray,
                       threshold: float = -10.0) -> float:
-    """Вернуть ширину полосы (ГГц), в которой RC <= threshold."""
+    """
+    Вернуть суммарную ширину (ГГц) участков, где RC <= threshold.
+    Интервал сетки учитывается, только если порог выполнен на обоих концах.
+    """
     mask = RC <= threshold
-    if not np.any(mask):
-        return 0.0
-    idx = np.where(mask)[0]
-    return float(freqs[idx[-1]] - freqs[idx[0]]) / 1e9
+    both = mask[1:] & mask[:-1]
+    return float(np.sum(np.diff(freqs)[both])) / 1e9
 
 
 def rank_configurations(configs: list, rc_threshold: float = RC_THRESHOLD) -> list:
