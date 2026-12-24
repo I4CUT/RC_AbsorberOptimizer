@@ -26,9 +26,9 @@ log = logging.getLogger("rc_opt")
 
 # Цветовая карта для материалов - исправлено для новых версий Matplotlib
 try:
-    _CMAP = plt.colormaps['tab10']
+    _CMAP = plt.colormaps['tab20']
 except AttributeError:
-    _CMAP = plt.cm.get_cmap('tab10', 10)
+    _CMAP = plt.cm.get_cmap('tab20', 20)
 
 
 def _draw_config_figure(cfg: dict,
@@ -110,7 +110,7 @@ def _draw_config_figure(cfg: dict,
     for seg in segments:
         mi    = seg['mat'] - 1
         bh    = max(seg['h'] / total_h * plot_h, 0.02)
-        color = _CMAP(mi % 10)
+        color = _CMAP(mi % 20)
         ax_st.add_patch(plt.Rectangle((x0, y_cur - bh), bar_w, bh,
                                       color=color, alpha=0.85,
                                       lw=0.8, edgecolor='black'))
@@ -136,7 +136,7 @@ def _draw_config_figure(cfg: dict,
     lx_text     = lx_swatch + 0.10
     for m in unique_mats:
         ax_st.add_patch(plt.Rectangle((lx_swatch, ly), 0.08, swatch_h,
-                                      color=_CMAP((m - 1) % 10), alpha=0.85,
+                                      color=_CMAP((m - 1) % 20), alpha=0.85,
                                       lw=0.5, edgecolor='black'))
         nm = material_names[m - 1] if m - 1 < len(material_names) else f'Мат. {m}'
         ax_st.text(lx_text, ly + swatch_h / 2, f'#{m}: {nm}',
